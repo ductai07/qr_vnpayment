@@ -92,6 +92,12 @@ router.post('/momo', async (req, res) => {
 router.get('/momo', async (req, res) => {
   try {
     console.log('MoMo return URL received:', req.query);
+    console.log('MoMo query params:', {
+      resultCode: req.query.resultCode,
+      orderId: req.query.orderId,
+      message: req.query.message,
+      transId: req.query.transId
+    });
     
     const verification = momoPayment.verifyCallback(req.query);
     
@@ -101,14 +107,16 @@ router.get('/momo', async (req, res) => {
     }
     
     const orderId = verification.orderId;
+    const resultCode = parseInt(verification.resultCode);
     
     if (verification.isSuccess) {
-      console.log('MoMo payment successful for order:', orderId);
+      // resultCode = 0: Thanh toán thành công
+      console.log('MoMo payment successful for order:', orderId, '- ResultCode:', resultCode);
       
       // Cập nhật trạng thái đơn hàng
       const order = Order.updateOrderStatus(orderId, 'completed', {
         method: 'momo',
-        transactionId: verification.transId,
+        transactionId: verification.transactionId,
         paidAt: new Date().toISOString(),
         resultCode: verification.resultCode,
         message: verification.message
@@ -119,9 +127,36 @@ router.get('/momo', async (req, res) => {
       }
       
       res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=success&orderId=${orderId}`);
+    } else if (resultCode === 8000 || resultCode === 9000) {
+      // resultCode 8000: Đang xử lý
+      // resultCode 9000: Đang chờ xác nhận
+      console.log('MoMo payment is processing for order:', orderId, '- ResultCode:', resultCode, 'Message:', verification.message);
+      
+      // Giữ trạng thái pending
+      Order.updateOrderStatus(orderId, 'pending', {
+        method: 'momo',
+        transactionId: verification.transactionId,
+        resultCode: verification.resultCode,
+        message: verification.message,
+        updatedAt: new Date().toISOString()
+      });
+      
+      res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=failed&orderId=${orderId}&message=Đang xử lý thanh toán`);
     } else {
-      console.log('MoMo payment failed for order:', orderId, 'Message:', verification.message);
-      res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=failed&orderId=${orderId}&message=${verification.message}`);
+      // Các trường hợp khác: 3000, 6000, 7000, etc. → failed
+      console.log('MoMo payment failed for order:', orderId, '- ResultCode:', resultCode, 'Message:', verification.message);
+      
+      // Cập nhật trạng thái thất bại
+      Order.updateOrderStatus(orderId, 'failed', {
+        method: 'momo',
+        transactionId: verification.transactionId,
+        failedAt: new Date().toISOString(),
+        resultCode: verification.resultCode,
+        message: verification.message,
+        reason: momoPayment.getResultMessage(resultCode)
+      });
+      
+      res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=failed&orderId=${orderId}&message=${encodeURIComponent(verification.message)}`);
     }
     
   } catch (error) {
