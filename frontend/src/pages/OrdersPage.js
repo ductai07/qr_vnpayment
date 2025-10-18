@@ -182,7 +182,7 @@ function OrdersPage() {
 
               <div className="flex justify-between items-center">
                 <div className="text-muted">
-                  Phương thức: {order.paymentMethod?.toUpperCase() || 'N/A'}
+                  Phương thức: {(order.paymentInfo?.method || order.paymentInfo?.paymentMethod || order.paymentMethod)?.toUpperCase() || 'N/A'}
                 </div>
                 <div>
                   <strong>{order.total.toLocaleString()} VND</strong>

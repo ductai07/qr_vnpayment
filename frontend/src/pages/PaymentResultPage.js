@@ -117,7 +117,7 @@ function PaymentResultPage() {
           
           <div className="flex justify-between mb-2">
             <strong>Phương thức:</strong>
-            <span>{order.paymentMethod}</span>
+            <span>{order.paymentInfo?.paymentMethod || order.paymentInfo?.method || order.paymentMethod || 'N/A'}</span>
           </div>
           
           {order.paymentInfo?.transactionId && (

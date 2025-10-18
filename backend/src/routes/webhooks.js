@@ -107,8 +107,8 @@ router.get('/momo', async (req, res) => {
       
       // Cập nhật trạng thái đơn hàng
       const order = Order.updateOrderStatus(orderId, 'completed', {
+        method: 'momo',
         transactionId: verification.transId,
-        paymentMethod: 'momo',
         paidAt: new Date().toISOString(),
         resultCode: verification.resultCode,
         message: verification.message
@@ -236,7 +236,7 @@ router.get('/payos', async (req, res) => {
       Order.updateOrderStatus(order.id, 'completed', {
         ...order.paymentInfo,
         orderCode: orderCode,
-        paymentMethod: 'payos',
+        method: 'payos',
         paidAt: new Date().toISOString(),
         code: code,
         status: status,
