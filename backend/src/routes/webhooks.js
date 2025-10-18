@@ -214,6 +214,13 @@ router.post('/payos', async (req, res) => {
 router.get('/payos', async (req, res) => {
   try {
     console.log('PayOS return URL received:', req.query);
+    console.log('PayOS query params:', {
+      code: req.query.code,
+      id: req.query.id,
+      cancel: req.query.cancel,
+      status: req.query.status,
+      orderCode: req.query.orderCode
+    });
     
     const { code, id, cancel, status, orderCode } = req.query;
     
@@ -228,9 +235,24 @@ router.get('/payos', async (req, res) => {
       return res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=error&message=Order not found`);
     }
     
-    // Check if payment was successful based on status
-    if (code === '00' || status === 'PAID') {
-      console.log('PayOS payment successful for order:', order.id);
+    // IMPORTANT: Check for cancellation FIRST before checking success
+    // PayOS trả về cancel=true hoặc status=CANCELLED khi user hủy thanh toán
+    if (cancel === 'true' || status === 'CANCELLED') {
+      console.log('PayOS payment cancelled for order:', order.id, '- Cancel:', cancel, 'Status:', status);
+      
+      Order.updateOrderStatus(order.id, 'failed', {
+        ...order.paymentInfo,
+        orderCode: orderCode,
+        cancelledAt: new Date().toISOString(),
+        code: code,
+        status: status,
+        reason: 'Payment cancelled by user'
+      });
+      
+      res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=cancelled&orderId=${order.id}&message=Payment cancelled`);
+    } else if (code === '00' || status === 'PAID') {
+      // Check if payment was successful based on status
+      console.log('PayOS payment successful for order:', order.id, '- Code:', code, 'Status:', status);
       
       // Update order status
       Order.updateOrderStatus(order.id, 'completed', {
@@ -244,20 +266,8 @@ router.get('/payos', async (req, res) => {
       });
       
       res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=success&orderId=${order.id}`);
-    } else if (cancel === 'true' || status === 'CANCELLED') {
-      console.log('PayOS payment cancelled for order:', order.id);
-      
-      Order.updateOrderStatus(order.id, 'cancelled', {
-        ...order.paymentInfo,
-        orderCode: orderCode,
-        cancelledAt: new Date().toISOString(),
-        code: code,
-        status: status
-      });
-      
-      res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=cancelled&orderId=${order.id}&message=Payment cancelled`);
     } else {
-      console.log('PayOS payment failed for order:', order.id, 'Status:', status);
+      console.log('PayOS payment failed for order:', order.id, '- Code:', code, 'Status:', status);
       res.redirect(`${process.env.FRONTEND_URL}/payment/result?status=failed&orderId=${order.id}&message=${status || 'Payment failed'}`);
     }
     
