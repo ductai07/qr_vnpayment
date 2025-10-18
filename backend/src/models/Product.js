@@ -4,7 +4,7 @@ const PRODUCTS = [
     id: 'p1',
     title: 'Bộ quần áo sơ sinh 3 món',
     desc: 'Chất liệu cotton mềm mịn, phù hợp mùa nóng.',
-    price: 229000,
+    price: 29000,
     img: 'https://picsum.photos/seed/p1/600/600',
     stock: 50,
     category: 'clothing'
@@ -13,7 +13,7 @@ const PRODUCTS = [
     id: 'p2',
     title: 'Máy hâm sữa đa năng',
     desc: 'Hâm, rã đông nhanh, dễ sử dụng.',
-    price: 560000,
+    price: 56000,
     img: 'https://picsum.photos/seed/p2/600/600',
     stock: 25,
     category: 'feeding'
@@ -22,7 +22,7 @@ const PRODUCTS = [
     id: 'p3',
     title: 'Xe đẩy em bé gấp gọn',
     desc: 'Khung nhôm, nhẹ, có mái che.',
-    price: 1790000,
+    price: 179000,
     img: 'https://picsum.photos/seed/p3/600/600',
     stock: 10,
     category: 'transport'
@@ -31,7 +31,7 @@ const PRODUCTS = [
     id: 'p4',
     title: 'Tã dán sơ sinh (60pcs)',
     desc: 'Mềm mại, siêu thấm.',
-    price: 199000,
+    price: 19900,
     img: 'https://picsum.photos/seed/p4/600/600',
     stock: 100,
     category: 'diaper'
@@ -40,7 +40,7 @@ const PRODUCTS = [
     id: 'p5',
     title: 'Bình sữa cổ hẹp 250ml',
     desc: 'Chống sặc, dễ lau rửa.',
-    price: 129000,
+    price: 12900,
     img: 'https://picsum.photos/seed/p5/600/600',
     stock: 30,
     category: 'feeding'
@@ -49,7 +49,7 @@ const PRODUCTS = [
     id: 'p6',
     title: 'Gối chống lật cho bé',
     desc: 'Thiết kế ôm đầu, an toàn.',
-    price: 149000,
+    price: 14900,
     img: 'https://picsum.photos/seed/p6/600/600',
     stock: 40,
     category: 'safety'
